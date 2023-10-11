@@ -1,6 +1,6 @@
 # MemoryCalculator User Guide
 
-This wiki page will serve as a user guide for the MemoryCalculator object. Kernel execution through this object requires matrices to be pre-loaded into memory, and arguments to the execution method are memory indices rather than the matrices themselves. This object is designed for chaining multiple matrix calculations together, and will hold the result of each kernel execution in GPU memory as well as outputting the resulting matrix.
+This wiki page will serve as a user guide for the MemoryCalculator object. Kernel execution through this object requires matrices to be pre-loaded into memory, and arguments to the execution method are memory indices rather than the matrices themselves. This object is designed for chaining multiple matrix calculations together, and will hold the result of each kernel execution in GPU memory as well as outputting the resulting matrix. This struct will likely be less memory efficient than [QuickCalculator](QuickCalculator-User-Guide), but can have advantages in terms of speed due to the reuse of read buffers as write buffers behind the scenes.
 
 ## Prerequisites
 
@@ -17,7 +17,7 @@ use gpurs::gpu::{
 
 ### Initialization
 
-When initializing your MemoryCalculator object, make sure to make it mutable. Otherwise you will not be able to store matrices to GPU memory. The init() method can also return an error, so make sure to handle that accordingly.
+When initializing your MemoryCalculator object, make sure to make it mutable. Otherwise you will not be able to store matrices to GPU memory or execute kernels. The init() method can also return an error, so make sure to handle that accordingly.
 
 ```rust
 let mut calc: MemoryCalculator = MemoryCalculator::init()?;
@@ -46,6 +46,7 @@ let (matrix_c, memory_index_c) = calc.mat_mul(memory_index_a, memory_index_b)?;
 The MemoryCalculator object also allows you to store your own custom kernels for use with the assisted memory management provided by your MemoryCalculator instance.
 
 You will need 3 things to get started:
+
 1. A str reference containing your kernel function (using the format shown in the code snippet below).
 Ensure that your arguments are listed in the order shown in the code snippet, otherwise your kernel will not execute properly. Your output should be the first argument, then all input floats, then all input ints, then all input matrices.
 
