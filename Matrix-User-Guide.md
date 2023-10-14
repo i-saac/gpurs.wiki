@@ -8,8 +8,11 @@ Prerequisites for use of the Matrix object include imports and initialization.
 
 ### Imports
 ```rust
-use gpurs::linalg::Matrix; // Required for use of Matrix
-use gpurs::linalg::utils; // Provides some nice utility functions but is not strictly necessary
+use gpurs::linalg::{
+    Matrix, // Required for use of Matrices
+    MatrixUtilities, // Provides some nice utility functions but is not strictly necessary
+    Axis // Required for some of the functions packaged with MatrixUtilities
+};
 ```
 
 ### Initialization
