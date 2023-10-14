@@ -27,4 +27,4 @@ Matrices of zeros and ones as well as the identity matrix can be created using d
 
 ## Indexing
 
-Matrices can be indexed using the format matrix[[row, col]]. This requires two sets of square brackets, using just one will not work. If your matrix has been declared as mutable, you can also change the value at an index.
+Matrices can be indexed using the format `matrix[[row, col]]`. This requires two sets of square brackets, using just one will not work. If your matrix has been declared as mutable, you can also change the value at an index.
