@@ -17,10 +17,12 @@ use gpurs::gpu::{
 
 ### Initialization
 
+MemoryCalculator objects require a precision parameter, either f32 or f64 (float vs double in other languages). Choose the option that best suits you, just make sure your matrices and kernel code match up with your choice. W
+
 When initializing your MemoryCalculator object, make sure to make it mutable. Otherwise you will not be able to store matrices to GPU memory or execute kernels. The init() method can also return an error, so make sure to handle that accordingly.
 
 ```rust
-let mut calc: MemoryCalculator = MemoryCalculator::init()?;
+let mut calc: MemoryCalculator<f32> = MemoryCalculator::<f32>::init()?;
 ```
 
 ## Storing Matrices to GPU Memory
@@ -72,8 +74,8 @@ let kernel_name: &str = "kernel_name";
 3. An instance of the MemoryParameterFunction type. This is a boxed closure that inputs a Vec<&Matrix> and outputs a Result<(usize, usize, Vec<usize>)>. The inputs are all of your input matrices, and the outputs are the number of rows in your output matrix, the number of columns in your output matrix, and a vector of your work sizes. This function is also your opportunity to do error checking for your custom kernel.
 
 ```rust
-let parameter_function: MemoryParameterFunction = Box::new(
-    | input_matrices: Vec<&Matrix> | -> Result<(usize, usize, Vec<usize>)> {
+let parameter_function: MemoryParameterFunction<f32> = Box::new(
+    | input_matrices: Vec<&Matrix<f32>> | -> Result<(usize, usize, Vec<usize>)> {
         // Do your error checking
 
         // Do any needed calculations
@@ -92,3 +94,14 @@ let custom_fn_index: usize = unsafe {
 ```
 
 To execute your custom kernel, use the exec_custom_fn() method. This method takes 4 arguments: the index of your custom kernel, an optional vector of your input floats, an optional vector of your input ints, and a vector of your input matrix indices. Calling exec_custom_fn() will output two values: the resulting matrix from the multiplication operation, and the memory index for that new matrix. This index can then be used in future kernel executions. This method must be executed within an unsafe block, and can return an error.
+
+```rust
+let output_matrix: Matrix<f32> = unsafe {
+    calc.exec_custom_fn(
+        custom_idx,
+        input_floats,
+        input_ints,
+        input_matrices,
+    )?
+};
+```

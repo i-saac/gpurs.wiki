@@ -17,10 +17,12 @@ use gpurs::gpu::{
 
 ### Initialization
 
+QuickCalculator objects require a precision parameter, either f32 or f64 (float vs double in other languages). Choose the option that best suits you, just make sure your matrices and kernel code match up with your choice. 
+
 When initializing your QuickCalculator object, make sure to make it mutable. Otherwise you will not be able to store matrices to GPU memory or execute kernels. The init() method can also return an error, so make sure to handle that accordingly.
 
 ```rust
-let mut calc: QuickCalculator = QuickCalculator::init()?;
+let mut calc: QuickCalculator<f64> = QuickCalculator::<f64>::init()?;
 ```
 
 ## Storing Matrices to GPU Memory
@@ -38,7 +40,7 @@ let memory_index: usize = calc.store_matrix(matrix)?;
 In this example we will use the halfquick_mat_mul() method on our QuickCalculator object. This method takes two arguments: the memory index corresponding to the left matrix, and a reference to the right matrix. Calling halfquick_mat_mul() will output the resulting matrix from the multiplication operation. This method can return an error.
 
 ```rust
-let matrix_c: Matrix = calc.halfquick_mat_mul(memory_index_a, &matrix_b)?;
+let matrix_c: Matrix<f64> = calc.halfquick_mat_mul(memory_index_a, &matrix_b)?;
 ```
 
 ## Using your own Kernel
@@ -53,11 +55,11 @@ Ensure that your arguments are listed in the order shown in the code snippet, ot
 ```rust
 let kernel: &str = r#"
 kernel void kernel_name (
-    global float* output, // This will be the output of your kernel
-    const float input_float, // List any floats (if any) your kernel needs to run here
+    global double* output, // This will be the output of your kernel
+    const double input_doubles, // List any doubles (if any) your kernel needs to run here
     const int input_int, // List any ints (if any) your kernel needs to run here
-    const global float* input_loaded_matrix, // List any pre-loaded Matrices your kernel needs to run here
-    const global float* input_quick_matrix, // List any temporarily loaded Matrices your kernel needs to run here
+    const global double* input_loaded_matrix, // List any pre-loaded Matrices your kernel needs to run here
+    const global double* input_quick_matrix, // List any temporarily loaded Matrices your kernel needs to run here
 ) {
     // Insert your kernel code here
 }
@@ -73,8 +75,8 @@ let kernel_name: &str = "kernel_name";
 3. An instance of the QuickParameterFunction type. This is a boxed closure that inputs two Option<Vec<&Matrix>> and outputs a Result<(usize, usize, Vec<usize>)>. The inputs are all of your input matrices (first the pre-loaded ones, then the temporarily loaded ones), and the outputs are the number of rows in your output matrix, the number of columns in your output matrix, and a vector of your work sizes. This function is also your opportunity to do error checking for your custom kernel.
 
 ```rust
-let parameter_function: MemoryParameterFunction = Box::new(
-    | input_stored_mats: Option<Vec<&Matrix>>, input_temp_mats: Option<Vec<&Matrix>> |
+let parameter_function: MemoryParameterFunction<f64> = Box::new(
+    | input_stored_mats: Option<Vec<&Matrix<f64>>>, input_temp_mats: Option<Vec<&Matrix<f64>>> |
         -> Result<(usize, usize, Vec<usize>)>
     {
         // Do your error checking
@@ -97,7 +99,7 @@ let custom_fn_index: usize = unsafe {
 To execute your custom kernel, use the exec_custom_fn() method. This method takes 4 arguments: the index of your custom kernel, an optional vector of your input floats, an optional vector of your input ints, an optional vector of your pre-loaded input matrix indices, and an optional vector of references to your temporarily loaded matrices. Calling exec_custom_fn() will output the resulting matrix from the multiplication operation. This method must be executed within an unsafe block, and can return an error.
 
 ```rust
-let output_matrix = unsafe {
+let output_matrix: Matrix<f64> = unsafe {
     calc.exec_custom_fn(
         custom_idx,
         input_floats,
